@@ -11,4 +11,7 @@ This package is based on the current public Netlify deployment, preserving its W
 - Kept the existing CareAnYHow !! / Powered by AnYHoww!! branding and did not add a Netlify badge.
 
 ## Publish
+
+https://manisaineeli.github.io/CareAnYHow-/
+
 Upload the extracted folder containing `index.html` through Netlify's manual deploy flow, or configure this folder as the publish directory in your Netlify site. This static app needs no build command.
