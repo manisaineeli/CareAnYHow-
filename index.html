@@ -817,6 +817,18 @@
     .wow-obs{opacity:1!important;transform:none!important;transition:none!important}
     #cursor-glow,#fx-canvas{display:none!important}
   }
+
+  /* Mobile tracker affordances: swipe hint, fading edge, and persistent DAY labels. */
+  .tracker-swipe-hint{display:none;align-items:center;justify-content:center;width:max-content;max-width:100%;margin:0 0 8px;padding:7px 11px;border:1px solid rgba(108,208,255,.2);border-radius:999px;background:linear-gradient(110deg,rgba(31,130,207,.15),rgba(32,190,220,.07));color:#a9e7ff;font-size:10px;font-weight:750;letter-spacing:.01em;line-height:1.35;box-shadow:inset 0 1px 0 rgba(220,245,255,.04)}
+  .tracker-table-shell{position:relative;min-width:0;border-radius:var(--r-sm)}
+  .tracker-table-shell:after{content:"";position:absolute;top:1px;right:1px;bottom:1px;width:30px;z-index:5;pointer-events:none;border-radius:0 var(--r-sm) var(--r-sm) 0;background:linear-gradient(90deg,rgba(3,15,38,0),rgba(3,15,38,.13) 34%,rgba(3,15,38,.58));opacity:0;transition:opacity .2s ease}
+  .tracker-table-shell.has-right-overflow:not(.at-right-end):after{opacity:1}
+  table.matrix th:first-child{left:0;z-index:4;background:#0b2856;color:#c9edff;box-shadow:1px 0 0 rgba(122,198,255,.19)}
+  table.matrix td.day{left:0;z-index:3;background:#0d3268;color:#a9e5ff;box-shadow:1px 0 0 rgba(122,198,255,.16)}
+  table.matrix tr:hover td.day{background:#184783}
+  .feedback-privacy-note{margin:9px 1px 0;line-height:1.55}
+  @media(max-width:639px){.tracker-swipe-hint{display:inline-flex}}
+
 </style>
 </head>
 <body>
@@ -1128,7 +1140,10 @@
       <span class="badge green" id="days-logged">0 days logged</span>
       <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="resetTracker()">↺ Reset tracker</button>
     </div>
-    <div class="table-wrap"><table class="matrix" id="matrix"></table></div>
+    <div class="tracker-swipe-hint" id="tracker-swipe-hint">← Swipe table horizontally to view Posture &amp; Diet →</div>
+    <div class="tracker-table-shell" id="tracker-table-shell">
+      <div class="table-wrap tracker-table-scroll" id="tracker-table-scroll" role="region" aria-label="Scrollable 30-day score matrix" tabindex="0"><table class="matrix" id="matrix"></table></div>
+    </div>
     <p class="muted small mt">💡 Tip: score honestly. A 7+ average means the pillar is in Green Signal territory — keep the 3 habits running.</p>
   </div>
 
@@ -1160,7 +1175,7 @@
   <div class="sec-head">
     <span class="kicker">💬 Feedback &amp; Local Notes</span>
     <h2>Feedback &amp; Local Notes</h2>
-    <p>Rate the series or save a note for yourself. Ratings, notes, and helpful votes stay in this browser only; they are not uploaded or shared with other visitors.</p>
+    <p>Rate the series or leave a note. Your note appears here immediately and remains in this browser. If a Formspree endpoint is configured, a copy is sent privately to the site owner; it is never posted publicly for other visitors.</p>
   </div>
 
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
@@ -1190,7 +1205,8 @@
         <label>Your feedback or note</label>
         <textarea id="fb-text" placeholder="What was useful? This note stays in this browser." maxlength="600"></textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitFeedback()">💾 Save Feedback Locally</button>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitFeedback()">📩 Send Feedback</button>
+      <p class="feedback-privacy-note muted small">No login, email, or phone number is required. When configured, your rating, category, optional name, note, and page URL are sent to the feedback form.</p>
     </div>
     <div>
       <h3 style="font-size:16px;font-weight:800;margin-bottom:14px">🗒️ Saved on This Device <span class="muted small" id="fb-count"></span></h3>
@@ -2153,7 +2169,21 @@ const PILLARS = ['hair','skin','posture','diet'];
 const PILLAR_LABELS = { hair:'💇 Hair', skin:'✨ Skin', posture:'🧍 Posture', diet:'🥗 Diet' };
 let tracker = store.get('vs_tracker', {});
 
+function updateTrackerTableFade(){
+  const shell = $('tracker-table-shell');
+  const scroller = $('tracker-table-scroll');
+  if(!shell || !scroller) return;
+  const hasOverflow = scroller.scrollWidth > scroller.clientWidth + 1;
+  const atRightEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+  shell.classList.toggle('has-right-overflow', hasOverflow);
+  shell.classList.toggle('at-right-end', !hasOverflow || atRightEnd);
+}
+$('tracker-table-scroll').addEventListener('scroll', updateTrackerTableFade, {passive:true});
+window.addEventListener('resize', updateTrackerTableFade, {passive:true});
+
 function renderTracker(){
+  const scrollWrap = $('tracker-table-scroll');
+  const savedScrollLeft = scrollWrap ? scrollWrap.scrollLeft : 0;
   let html = '<tr><th>Day</th>' + PILLARS.map(p => `<th>${PILLAR_LABELS[p]}</th>`).join('') + '<th>Avg</th></tr>';
   for(let d = 1; d <= 30; d++){
     const row = tracker[d] || {};
@@ -2171,7 +2201,9 @@ function renderTracker(){
     return `<td>${a}</td>`;
   }).join('') + '<td>—</td></tr>';
   $('matrix').innerHTML = html;
+  if(scrollWrap) scrollWrap.scrollLeft = savedScrollLeft;
   updateDaysLogged();
+  updateTrackerTableFade();
 }
 function saveTrackerCell(input){
   const d = input.dataset.day, p = input.dataset.p;
@@ -2224,6 +2256,8 @@ PILLARS.forEach(p => $('a-' + p).addEventListener('input', runAudit));
 /* ============================================================
    SECTION 6 — FEEDBACK & COMMUNITY
    ============================================================ */
+const FEEDBACK_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+// Local feedback remains available even when the optional remote endpoint is not configured.
 // This static site has no shared database. Keep only entries the visitor saved locally;
 // discard the previous hard-coded example testimonials and their placeholder vote counts.
 const previousFeedback = store.get('vs_feedback', null);
@@ -2246,7 +2280,7 @@ function starStr(n){ return '★'.repeat(n) + '☆'.repeat(5-n); }
 function renderFeedback(){
   $('fb-count').textContent = '· ' + feedback.length + ' saved here';
   if(!feedback.length){
-    $('fb-wall').innerHTML = `<div class="glass fb-card"><p>No private notes saved in this browser yet. Anything you submit here stays on this device and is not shared with other visitors.</p></div>`;
+    $('fb-wall').innerHTML = `<div class="glass fb-card"><p>No private notes saved in this browser yet. New feedback appears here immediately; if Formspree is configured, a copy is sent privately to the site owner, not other visitors.</p></div>`;
     return;
   }
   $('fb-wall').innerHTML = feedback.map((f,i) => `
@@ -2274,17 +2308,40 @@ function submitFeedback(){
   const text = $('fb-text').value.trim();
   if(fbStars === 0){ toast('Tap a star rating first'); return; }
   if(text.length < 10){ toast('Write a few words about your experience'); return; }
-  feedback.unshift({
-    stars: fbStars, cat: $('fb-cat').value,
+  const payload = {
+    rating: fbStars,
+    category: $('fb-cat').value,
     name: $('fb-name').value.trim() || 'Anonymous',
-    text, up: 0, mine: true
+    message: text,
+    page: location.href
+  };
+  feedback.unshift({
+    stars: payload.rating, cat: payload.category,
+    name: payload.name, text: payload.message, up: 0, mine: true
   });
   store.set('vs_feedback', feedback);
   $('fb-text').value = ''; $('fb-name').value = '';
   fbStars = 0;
   document.querySelectorAll('#stars button').forEach(x => x.classList.remove('on'));
-  renderFeedback();
-  toast('Saved on this device; not shared publicly.');
+  renderFeedback(); // Keep the local wall immediate and independent of the network.
+
+  const savedLocally = () => toast('Saved locally on this device.');
+  if(FEEDBACK_ENDPOINT.includes('YOUR_FORM_ID') || typeof fetch !== 'function'){
+    savedLocally();
+    return;
+  }
+  try{
+    fetch(FEEDBACK_ENDPOINT, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
+    }).then(response => {
+      if(!response || !response.ok) throw new Error('Feedback request failed');
+      toast('Feedback sent & saved locally!');
+    }).catch(savedLocally);
+  }catch(error){
+    savedLocally();
+  }
 }
 renderFeedback();
 
