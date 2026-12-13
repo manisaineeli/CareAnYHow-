@@ -1175,7 +1175,7 @@
   <div class="sec-head">
     <span class="kicker">💬 Feedback &amp; Local Notes</span>
     <h2>Feedback &amp; Local Notes</h2>
-    <p>Rate the series or leave a note. Your note appears here immediately and remains in this browser. If a Formspree endpoint is configured, a copy is sent privately to the site owner; it is never posted publicly for other visitors.</p>
+    <p>Rate the series or leave a note. Your note appears here immediately and remains in this browser. A copy is also sent privately to the CareAnYHow team; it is never posted publicly for other visitors.</p>
   </div>
 
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
@@ -2256,7 +2256,7 @@ PILLARS.forEach(p => $('a-' + p).addEventListener('input', runAudit));
 /* ============================================================
    SECTION 6 — FEEDBACK & COMMUNITY
    ============================================================ */
-const FEEDBACK_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+const WEB3FORMS_KEY = '780f4f68-73f0-405c-a6f6-dbbdf902cc0c';
 // Local feedback remains available even when the optional remote endpoint is not configured.
 // This static site has no shared database. Keep only entries the visitor saved locally;
 // discard the previous hard-coded example testimonials and their placeholder vote counts.
@@ -2280,7 +2280,7 @@ function starStr(n){ return '★'.repeat(n) + '☆'.repeat(5-n); }
 function renderFeedback(){
   $('fb-count').textContent = '· ' + feedback.length + ' saved here';
   if(!feedback.length){
-    $('fb-wall').innerHTML = `<div class="glass fb-card"><p>No private notes saved in this browser yet. New feedback appears here immediately; if Formspree is configured, a copy is sent privately to the site owner, not other visitors.</p></div>`;
+    $('fb-wall').innerHTML = `<div class="glass fb-card"><p>No private notes saved in this browser yet. New feedback appears here immediately; a copy is also sent privately to the CareAnYHow team, not other visitors.</p></div>`;
     return;
   }
   $('fb-wall').innerHTML = feedback.map((f,i) => `
@@ -2326,17 +2326,28 @@ function submitFeedback(){
   renderFeedback(); // Keep the local wall immediate and independent of the network.
 
   const savedLocally = () => toast('Saved locally on this device.');
-  if(FEEDBACK_ENDPOINT.includes('YOUR_FORM_ID') || typeof fetch !== 'function'){
+  if(!WEB3FORMS_KEY || typeof fetch !== 'function'){
     savedLocally();
     return;
   }
   try{
-    fetch(FEEDBACK_ENDPOINT, {
+    fetch('https://api.web3forms.com/submit', {
       method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload)
+      body:JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: 'New CareAnYHow Feedback (' + payload.rating + '★)',
+        from_name: payload.name,
+        rating: payload.rating + '/5',
+        category: payload.category,
+        message: payload.message,
+        page: payload.page
+      })
     }).then(response => {
       if(!response || !response.ok) throw new Error('Feedback request failed');
+      return response.json();
+    }).then(data => {
+      if(!data || !data.success) throw new Error('Feedback rejected');
       toast('Feedback sent & saved locally!');
     }).catch(savedLocally);
   }catch(error){
@@ -2589,6 +2600,5 @@ renderFeedback();
   }catch(e){}
 })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68b79b44a7d4f03',t:'MTc5NzA2NTM2Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68b79b44a7d4f03',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
