@@ -829,6 +829,18 @@
   .feedback-privacy-note{margin:9px 1px 0;line-height:1.55}
   @media(max-width:639px){.tracker-swipe-hint{display:inline-flex}}
 
+
+/* Quick Page Guide Manuals */
+details.quick-guide{background:rgba(15,23,42,0.58);border:1px solid rgba(56,189,248,0.28);border-radius:16px;padding:12px 16px;margin:0 0 18px 0;font-size:13px;line-height:1.55;color:#CBD5E1}
+details.quick-guide summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:800;color:#E2E8F0;font-size:13.5px;user-select:none}
+details.quick-guide summary::-webkit-details-marker{display:none}
+details.quick-guide summary .qg-pill{font-size:11px;font-weight:700;color:#38BDF8;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.3);padding:2px 9px;border-radius:999px}
+details.quick-guide[open] summary{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(148,163,184,0.18)}
+details.quick-guide ol{margin:0;padding-left:18px}
+details.quick-guide li{margin-bottom:6px}
+details.quick-guide li b{color:#F8FAFC}
+details.quick-guide .qg-note{margin-top:8px;font-size:12px;color:#94A3B8}
+
 </style>
 </head>
 <body>
@@ -919,6 +931,7 @@
   <div id="last-result" class="hidden mt"></div>
 
   <!-- Consultation wizard -->
+  <div class="mt"><details class="quick-guide"><summary><span>📘 Quick Guide — How the 3-Step Self-Check Works</span><span class="qg-pill">Tap to open</span></summary><ol><li><b>Step 1 (Focus Areas):</b> Pick any concerns you want to check (Hairline, Skin, Posture, Belly). Selecting Hair/Beard unlocks the optional local camera lighting guide.</li><li><b>Step 2 (Daily Metrics):</b> Move the 5 sliders (Sleep, Water, Stress, Screen Time, Protein) to match your real average day.</li><li><b>Step 3 (4 Physical Tests):</b> Answer all 4 simple at-home checks and tap Get My Results to unlock your 1–10 Pillar Scores, Top 3 Habits & 8-Week Roadmap.</li></ol><div class="qg-note">Honest note: Educational self-check (~80–90% practical guidance), not a medical diagnosis. Everything stays private in your browser.</div></details></div>
   <div class="glass wizard mt" id="consult">
     <div class="wizard-top">
       <div class="steps-dots">
@@ -1055,6 +1068,7 @@
     <h2>4-Pillar Self-Check Library — EP 01 to EP 12</h2>
     <p>Every episode has signal checks you can do at home and a daily checklist. Tap a card to expand it, tick off the checklist as you go — progress is saved automatically.</p>
   </div>
+  <details class="quick-guide"><summary><span>📘 Quick Guide — How to Use the 12-Episode Library</span><span class="qg-pill">Tap to open</span></summary><ol><li><b>Filter by Pillar:</b> Tap Hair & Scalp, Skin & UV, Posture, Nutrition, or Audit to jump straight to your focus episodes.</li><li><b>Expand Any Episode:</b> Tap an episode card (EP 01–12) to view the exact at-home signal tests and daily checklist.</li><li><b>Tick Daily Habits:</b> Check off items as you complete them — your progress is saved automatically in this browser.</li></ol><div class="qg-note">Tip: Start with the episodes linked to your lowest-scoring pillar from the Free Consultation.</div></details>
   <div class="filter-row" id="ep-filters">
     <button class="chip sel" data-f="all">All Episodes</button>
     <button class="chip" data-f="hair">💇 Hair &amp; Scalp</button>
@@ -1078,6 +1092,7 @@
     <h2>Personalized 8-Week Wellness Roadmap</h2>
     <p>Complete the free condition check first. Your roadmap then prioritizes the concern areas you selected and the pillar scores or signals that need attention.</p>
   </div>
+  <details class="quick-guide"><summary><span>📘 Quick Guide — How Your 8-Week Roadmap Works</span><span class="qg-pill">Tap to open</span></summary><ol><li><b>Run Consultation First:</b> Once you finish the 3-step check on Home, this page automatically puts your selected concerns and any <5 pillars at the top.</li><li><b>Follow Week by Week:</b> Month 1 (Weeks 1–4) fixes root habits (hydration, barrier, posture, bloating); Month 2 (Weeks 5–8) builds density, tone & strength.</li><li><b>Track Progress:</b> Tap checklist items to mark them done and watch your overall completion bar grow week by week.</li></ol><div class="qg-note">Tip: Don't try all 8 weeks at once — master just 3 daily habits in Week 1 before moving on.</div></details>
 
   <div class="glass roadmap-lock" id="roadmap-locked">
     <div class="lock-icon" aria-hidden="true">✦</div>
@@ -1111,6 +1126,7 @@
     <h2>Copy-Paste AI Prompts &amp; Plate Scanner</h2>
     <p>One-click prompts for your favourite AI assistant. Copy, paste, and replace the bracketed fields with your own numbers.</p>
   </div>
+  <details class="quick-guide"><summary><span>📘 Quick Guide — How to Use Free AI Prompts</span><span class="qg-pill">Tap to open</span></summary><ol><li><b>Copy Any Prompt:</b> Tap 📋 Copy Prompt on the card you need (Plate Scanner, Hair/Skin Check, Sunday Audit, etc.).</li><li><b>Paste into Free AI:</b> Open Gemini, ChatGPT, or any AI app, paste the prompt, and replace [bracketed] text with your own details.</li><li><b>Attach Photo (Optional):</b> For the Plate Scanner or visual checks, attach a clear photo along with the prompt for tailored swaps.</li></ol><div class="qg-note">100% free — no API key or subscription needed inside CareAnYHow.</div></details>
 
   <div class="glass card mb">
     <h3 style="font-size:17px;font-weight:800;margin-bottom:4px">🍛 EP 08 — Free AI Diet &amp; Plate Scanner</h3>
@@ -1135,10 +1151,22 @@
   </div>
 
   <div class="glass card mb">
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
       <h3 style="font-size:16px;font-weight:800">📅 Day 1 → Day 30 Metric Matrix</h3>
       <span class="badge green" id="days-logged">0 days logged</span>
-      <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="resetTracker()">↺ Reset tracker</button>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="fillDay1FromConsult()">⚡ Fill Day 1 from Consultation</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetTracker()">↺ Reset tracker</button>
+      </div>
+    </div>
+    <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;line-height:1.5">
+      <div style="font-weight:800;margin-bottom:6px;color:#E2E8F0">📌 How to enter daily scores (1–10)</div>
+      <div style="color:#CBD5E1;margin-bottom:8px">Tap any box below and type a number from <b>1 to 10</b> (saves automatically). Use your <b>Free Consultation</b> scores for Day 1, then rate each night honestly:</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span style="background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.35);color:#FCA5A5;padding:4px 10px;border-radius:999px;font-weight:700">🔴 1–4 · Skipped / Issue</span>
+        <span style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.35);color:#FCD34D;padding:4px 10px;border-radius:999px;font-weight:700">🟡 5–6 · Partial Day</span>
+        <span style="background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.35);color:#6EE7B7;padding:4px 10px;border-radius:999px;font-weight:700">🟢 7–10 · Followed Habits</span>
+      </div>
     </div>
     <div class="tracker-swipe-hint" id="tracker-swipe-hint">← Swipe table horizontally to view Posture &amp; Diet →</div>
     <div class="tracker-table-shell" id="tracker-table-shell">
@@ -1149,7 +1177,7 @@
 
   <div class="glass audit-card">
     <h3 style="font-size:16px;font-weight:800;margin-bottom:4px">🗓️ EP 12 — Sunday 5-Minute 4-Pillar Audit</h3>
-    <p class="muted small mb">Slide each pillar to this week's score (1–10). The audit logic runs instantly.</p>
+    <p class="muted small mb">Slide each pillar to this week's average from the <b>Avg</b> row of your 30-Day Tracker above (1–10). The audit instantly tells you your #1 bottleneck to fix next week.</p>
     <div class="slider-row">
       <div class="lab"><span>💇 Hair / Beard</span><span class="val" id="av-hair">5</span></div>
       <input type="range" id="a-hair" min="1" max="10" step="1" value="5">
@@ -1177,6 +1205,7 @@
     <h2>Feedback &amp; Local Notes</h2>
     <p>Rate the series or leave a note. Your note appears here immediately and remains in this browser. A copy is also sent privately to the CareAnYHow team; it is never posted publicly for other visitors.</p>
   </div>
+  <details class="quick-guide"><summary><span>📘 Quick Guide — How Private Feedback Works</span><span class="qg-pill">Tap to open</span></summary><ol><li><b>Rate & Pick Category:</b> Tap 1–5 stars and choose which pillar or feature your feedback is about.</li><li><b>Write a Short Note:</b> Enter at least 10 characters (Name is optional — leave blank to stay anonymous).</li><li><b>Tap Send Feedback:</b> Your note saves locally on this device AND is sent privately to the CareAnYHow team to improve future updates.</li></ol><div class="qg-note">Zero login, email, or phone number required.</div></details>
 
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
     <div class="glass card">
@@ -2181,6 +2210,22 @@ function updateTrackerTableFade(){
 $('tracker-table-scroll').addEventListener('scroll', updateTrackerTableFade, {passive:true});
 window.addEventListener('resize', updateTrackerTableFade, {passive:true});
 
+function fillDay1FromConsult(){
+  const saved = store.get('vs_consult', null);
+  if(!saved || !saved.scores){
+    toast('Complete the 3-step Consultation first!');
+    showSection('home');
+    return;
+  }
+  tracker[1] = tracker[1] || {};
+  PILLARS.forEach(p => {
+    const val = parseInt(saved.scores[p], 10);
+    if(!isNaN(val) && val >= 1 && val <= 10) tracker[1][p] = val;
+  });
+  store.set('vs_tracker', tracker);
+  renderTracker();
+  toast('Day 1 filled from your Consultation scores!');
+}
 function renderTracker(){
   const scrollWrap = $('tracker-table-scroll');
   const savedScrollLeft = scrollWrap ? scrollWrap.scrollLeft : 0;
